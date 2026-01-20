@@ -1,0 +1,86 @@
+import pandas as pd
+data = {
+    "income": [30000, 50000, 70000, 40000, 80000, 60000, 45000, 90000],
+    "loan_amount": [10000, 20000, 30000, 15000, 40000, 25000, 18000, 50000],
+    "credit_utilization": [0.3, 0.5, 0.6, 0.4, 0.7, 0.5, 0.45, 0.8],
+    "repayment_history": [1, 1, 0, 1, 0, 1, 1, 0],
+    "credit_label": [1, 1, 0, 1, 0, 1, 1, 0]
+}
+df = pd.DataFrame(data)
+df
+
+
+import matplotlib.pyplot as plt
+df['credit_label'].value_counts().plot(kind='bar')
+plt.title("Good vs Bad Credit")
+plt.xlabel("Credit Label (1 = Good, 0 = Bad)")
+plt.ylabel("Count")
+plt.show()
+
+
+df['income'].plot(kind='hist', bins=5)
+plt.title("Income Distribution")
+plt.xlabel("Income")
+plt.ylabel("Frequency")
+plt.savefig("income_distribution.png")
+plt.show()
+
+
+df['loan_amount'].plot(kind='hist', bins=5)
+plt.title("Loan Amount Distribution")
+plt.xlabel("Loan Amount")
+plt.ylabel("Frequency")
+plt.show()
+
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+X = df[['income','loan_amount','credit_utilization','repayment_history']]
+y = df['credit_label']
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25)
+
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+
+y_pred = model.predict(X_test)
+y_prob = model.predict_proba(X_test)[:,1]
+
+
+from sklearn.metrics import accuracy_score, precision_score, recall_score, roc_auc_score
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Precision:", precision_score(y_test, y_pred))
+print("Recall:", recall_score(y_test, y_pred))
+print("AUC:", roc_auc_score(y_test, y_prob))
+
+
+from sklearn.metrics import confusion_matrix
+import seaborn as sns
+import matplotlib.pyplot as plt
+cm = confusion_matrix(y_test, y_pred)
+sns.heatmap(cm, annot=True, fmt="d")
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.title("Confusion Matrix")
+plt.savefig("confusion_matrix.png")
+plt.show()
+
+
+from sklearn.metrics import roc_curve
+fpr, tpr, _ = roc_curve(y_test, y_prob)
+plt.plot(fpr, tpr)
+plt.xlabel("False Positive Rate")
+plt.ylabel("True Positive Rate")
+plt.title("ROC Curve")
+plt.savefig("roc_curve.png")
+plt.show()
+
+
+importance = model.coef_[0]
+features = X.columns
+plt.bar(features, importance)
+plt.xticks(rotation=45)
+plt.title("Feature Importance")
+plt.savefig("feature_importance.png")
+plt.show()
